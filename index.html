@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F5F7FA">
+  <title>Ambulance | Driver Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+  <main id="dashboardScreen" class="dashboard">
+    <header class="topbar">
+      <div class="brand-mark">+</div>
+      <div><div class="brand-title">Ambulance</div><div class="brand-subtitle">DRIVER RESPONSE DASHBOARD</div></div>
+      <div class="live-indicator"><span></span> LIVE</div>
+    </header>
+    <section class="content">
+      <h1>Emergency Requests</h1>
+      <p class="subtitle">Incoming ambulance requests</p>
+
+      <section class="background-monitor-panel" aria-label="Background alert settings">
+        <div class="background-monitor-copy">
+          <strong>Background monitoring</strong>
+          <p id="backgroundStatus" role="status">Background alerts are not enabled. Enable them while the app is open.</p>
+        </div>
+        <div class="background-monitor-actions">
+          <button id="enableBackgroundButton" class="background-enable-button" type="button">ENABLE BACKGROUND ALERTS</button>
+          <button id="fullScreenButton" class="fullscreen-enable-button" type="button">ENABLE FULL-SCREEN ALERTS</button>
+        </div>
+      </section>
+
+      <section id="alarmContainer" class="alarm-container hidden">
+        <div class="alarm-text">NEW EMERGENCY REQUEST</div>
+        <p class="alarm-description">An emergency request requires attention.</p>
+        <button id="dismissButton" class="dismiss-button" type="button">DISMISS ALARM</button>
+        <button id="enableSoundButton" class="enable-sound hidden" type="button">ENABLE ALARM SOUND</button>
+      </section>
+
+      <div id="loadingContainer" class="loading-container">
+        <div class="spinner"></div><p>Loading emergency requests...</p>
+      </div>
+      <div id="emergencyList" class="emergency-list"></div>
+      <div id="fetchError" class="fetch-error hidden"></div>
+      <button id="refreshButton" class="refresh-button" type="button">Refresh Requests</button>
+      <p class="polling-note">Dashboard checks for requests every 5 seconds while this page is open.</p>
+    </section>
+  </main>
+
+  <main id="navigationScreen" class="navigation-screen hidden">
+    <div class="navigation-map-wrap">
+      <div id="driverMap"></div>
+      <div id="mapLoading" class="map-loading"><div class="spinner"></div><span>Acquiring accurate GPS location...</span><small>This may take a few seconds.</small></div>
+    </div>
+    <section id="navigationPanel" class="navigation-panel">
+      <h1>Ambulance Navigation</h1>
+      <p id="patientContact" class="phone">Patient contact: —</p>
+      <p id="routeLoading" class="status hidden">Updating road route...</p>
+      <p id="routeError" class="error-text hidden"></p>
+      <div id="routeMetrics" class="route-metrics hidden">
+        <span class="distance-label">Road distance remaining</span>
+        <strong id="roadDistance" class="distance">—</strong>
+        <span id="roadEta" class="eta">Estimated travel time: —</span>
+        <div class="instruction-box"><span>Next direction</span><strong id="nextInstruction">Follow the displayed route</strong></div>
+      </div>
+      <p id="gpsAccuracy" class="accuracy hidden"></p>
+      <p id="gpsWarning" class="warning hidden">GPS accuracy is poor. Navigation distances may be inaccurate.</p>
+      <p id="arrivedMessage" class="arrived hidden">You appear to have reached the destination area.</p>
+      <div class="navigation-actions">
+        <a id="callButton" class="call-button" href="#">Call Client</a>
+        <button id="completeButton" class="complete-button" type="button">Mission Complete</button>
+        <button id="backButton" class="back-button" type="button">Back to Requests</button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="emergencyAudio" src="emergency-alert.mp3" preload="auto" loop></audio>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
