@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API_URL = "https://ambu-lance.vercel.app/driver/emergencies";
+  const API_URL = "https://lance-one-flax.vercel.app/driver/emergencies";
   // Replace this placeholder with the same driver key configured on your server.
   const DRIVER_KEY = "524ccbbbac0b40a7fd55397c381fe55c1aa3f65e681b11efd424b4ffd4bdc1b7";
   const COMPLETE_API_URL = "https://ambu-lance.vercel.app/emergency";
