@@ -1230,31 +1230,51 @@
   // --------------------------------------------------
 
   async function completeMission() {
-    if (
-      !activeEmergency?.phone ||
-      !activeEmergency?.location
-    ) {
-      toast(
-        "The emergency phone number or location is missing."
-      );
-
-      return;
+    if (!activeEmergency) {
+        alert("No active emergency to complete.");
+        return;
     }
 
-    $("completeButton").disabled = true;
+    if (!activeEmergency.phone || !activeEmergency.location) {
+        alert("Emergency details are missing.");
+        return;
+    }
 
-    $("completeButton").textContent = "Completing...";
+    if (!confirm("Are you sure you want to mark this mission as complete?")) {
+        return;
+    }
 
     try {
-      const response = await fetch(COMPLETE_API_URL, {
-        method: "DELETE",
+        const response = await fetch(COMPLETE_API_URL, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-Driver-Key": DRIVER_KEY
+            },
+            body: JSON.stringify({
+                phone: activeEmergency.phone,
+                location: activeEmergency.location
+            })
+        });
 
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "X-Driver-Key": DRIVER_KEY
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to complete mission.");
         }
-      });
+
+        alert(data.message || "Mission completed successfully.");
+
+        activeEmergency = null;
+
+        await fetchEmergencies();
+
+    } catch (error) {
+        console.error("Complete mission error:", error);
+        alert(error.message || "Unable to complete mission.");
+    }
+}
 
       const responseText = await response.text();
 
