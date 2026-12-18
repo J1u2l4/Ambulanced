@@ -1233,6 +1233,11 @@
 // DELETE /driver/emergency
 // DRIVER SECRET SENT IN HEADER
 // --------------------------------------------------
+// --------------------------------------------------
+// COMPLETE MISSION
+// DELETE /driver/emergency
+// DRIVER SECRET SENT IN HEADER
+// --------------------------------------------------
 
 async function completeMission() {
     if (
@@ -1314,7 +1319,6 @@ async function completeMission() {
         button.textContent = "Mission Complete";
     }
 }
-
   // --------------------------------------------------
   // POLLING
   // --------------------------------------------------
