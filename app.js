@@ -1227,12 +1227,6 @@
   // COMPLETE MISSION
   // DELETE /driver/emergency
   // DRIVER SECRET SENT IN HEADER
-  // --------------------------------------------------
-// --------------------------------------------------
-// COMPLETE MISSION
-// DELETE /driver/emergency
-// DRIVER SECRET SENT IN HEADER
-// --------------------------------------------------
 // --------------------------------------------------
 // COMPLETE MISSION
 // DELETE /driver/emergency
@@ -1240,14 +1234,13 @@
 // --------------------------------------------------
 
 async function completeMission() {
-    if (
-        !activeEmergency?.phone ||
-        !activeEmergency?.location
-    ) {
-        toast(
-            "The emergency phone number or location is missing."
-        );
+    if (!activeEmergency) {
+        toast("No active emergency to complete.");
+        return;
+    }
 
+    if (!activeEmergency.phone || !activeEmergency.location) {
+        toast("Emergency details are missing.");
         return;
     }
 
@@ -1259,13 +1252,11 @@ async function completeMission() {
     try {
         const response = await fetch(COMPLETE_API_URL, {
             method: "DELETE",
-
             headers: {
                 "Content-Type": "application/json",
                 "Accept": "application/json",
                 "X-Driver-Key": DRIVER_KEY
             },
-
             body: JSON.stringify({
                 phone: activeEmergency.phone,
                 location: activeEmergency.location
@@ -1279,9 +1270,7 @@ async function completeMission() {
         try {
             data = JSON.parse(responseText);
         } catch {
-            throw new Error(
-                "The server returned an invalid response."
-            );
+            throw new Error("The server returned an invalid response.");
         }
 
         if (!response.ok) {
@@ -1292,10 +1281,7 @@ async function completeMission() {
             );
         }
 
-        toast(
-            data.message ||
-            "The emergency request has been removed successfully."
-        );
+        toast(data.message || "Mission completed successfully.");
 
         activeEmergency = null;
 
@@ -1304,15 +1290,9 @@ async function completeMission() {
         showDashboard();
 
     } catch (error) {
-        console.error(
-            "Mission completion failed:",
-            error
-        );
+        console.error("Mission completion failed:", error);
 
-        toast(
-            error.message ||
-            "Unable to contact the server."
-        );
+        toast(error.message || "Unable to contact the server.");
 
     } finally {
         button.disabled = false;
