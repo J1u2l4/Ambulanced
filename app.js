@@ -1228,95 +1228,92 @@
   // DELETE /driver/emergency
   // DRIVER SECRET SENT IN HEADER
   // --------------------------------------------------
+// --------------------------------------------------
+// COMPLETE MISSION
+// DELETE /driver/emergency
+// DRIVER SECRET SENT IN HEADER
+// --------------------------------------------------
 
-  async function completeMission() {
-    if (!activeEmergency) {
-        alert("No active emergency to complete.");
+async function completeMission() {
+    if (
+        !activeEmergency?.phone ||
+        !activeEmergency?.location
+    ) {
+        toast(
+            "The emergency phone number or location is missing."
+        );
+
         return;
     }
 
-    if (!activeEmergency.phone || !activeEmergency.location) {
-        alert("Emergency details are missing.");
-        return;
-    }
+    const button = $("completeButton");
 
-    if (!confirm("Are you sure you want to mark this mission as complete?")) {
-        return;
-    }
+    button.disabled = true;
+    button.textContent = "Completing...";
 
     try {
         const response = await fetch(COMPLETE_API_URL, {
             method: "DELETE",
+
             headers: {
                 "Content-Type": "application/json",
                 "Accept": "application/json",
                 "X-Driver-Key": DRIVER_KEY
             },
+
             body: JSON.stringify({
                 phone: activeEmergency.phone,
                 location: activeEmergency.location
             })
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
 
-        if (!response.ok) {
-            throw new Error(data.message || "Failed to complete mission.");
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            throw new Error(
+                "The server returned an invalid response."
+            );
         }
 
-        alert(data.message || "Mission completed successfully.");
+        if (!response.ok) {
+            throw new Error(
+                data.error ||
+                data.message ||
+                "Failed to complete the mission."
+            );
+        }
+
+        toast(
+            data.message ||
+            "The emergency request has been removed successfully."
+        );
 
         activeEmergency = null;
 
-        await fetchEmergencies();
+        await fetchEmergencies(true);
+
+        showDashboard();
 
     } catch (error) {
-        console.error("Complete mission error:", error);
-        alert(error.message || "Unable to complete mission.");
-    }
-}
-
-      const responseText = await response.text();
-
-      let data;
-
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        throw new Error("The server returned an invalid response.");
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.error ||
-          data.message ||
-          "Failed to complete the mission."
+        console.error(
+            "Mission completion failed:",
+            error
         );
-      }
 
-      toast(
-        "The emergency request has been removed successfully."
-      );
-
-      activeEmergency = null;
-
-      await fetchEmergencies(true);
-
-      showDashboard();
-
-    } catch (error) {
-      console.error("Mission completion failed:", error);
-
-      toast(
-        error.message || "Unable to contact the server."
-      );
+        toast(
+            error.message ||
+            "Unable to contact the server."
+        );
 
     } finally {
-      $("completeButton").disabled = false;
-
-      $("completeButton").textContent = "Mission Complete";
+        button.disabled = false;
+        button.textContent = "Mission Complete";
     }
-  }
+}
 
   // --------------------------------------------------
   // POLLING
